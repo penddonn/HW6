@@ -150,8 +150,7 @@ public:
   const_reverse_iterator crend() const noexcept { return rend(); }
 
   friend bool operator==(const Dynarray &left, const Dynarray &right) {
-    return left.size() == right.size() &&
-           std::equal(left.begin(), left.end(), right.begin());
+    return std::equal(left.begin(), left.end(), right.begin(), right.end());
   }
 
   friend bool operator!=(const Dynarray &left, const Dynarray &right) {

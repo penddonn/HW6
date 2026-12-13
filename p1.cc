@@ -80,26 +80,23 @@ public:
 };
 
 class BinaryOperator : public ExprNode {
-  char mOperator;
-
 protected:
   Expr mLeft;
   Expr mRight;
 
-public:
-  BinaryOperator(char op, const Expr &left, const Expr &right)
-      : mOperator{op}, mLeft{left}, mRight{right} {}
-
-  std::string toString() const override {
-    return "(" + mLeft.toString() + ") " + mOperator + " (" +
+  std::string format(char op) const {
+    return "(" + mLeft.toString() + ") " + op + " (" +
            mRight.toString() + ")";
   }
+
+public:
+  BinaryOperator(const Expr &left, const Expr &right)
+      : mLeft{left}, mRight{right} {}
 };
 
 class PlusOperator : public BinaryOperator {
 public:
-  PlusOperator(const Expr &left, const Expr &right)
-      : BinaryOperator{'+', left, right} {}
+  using BinaryOperator::BinaryOperator;
 
   double evaluate(double x) const override {
     return mLeft.evaluate(x) + mRight.evaluate(x);
@@ -107,12 +104,12 @@ public:
   double derivative(double x) const override {
     return mLeft.derivative(x) + mRight.derivative(x);
   }
+  std::string toString() const override { return format('+'); }
 };
 
 class MinusOperator : public BinaryOperator {
 public:
-  MinusOperator(const Expr &left, const Expr &right)
-      : BinaryOperator{'-', left, right} {}
+  using BinaryOperator::BinaryOperator;
 
   double evaluate(double x) const override {
     return mLeft.evaluate(x) - mRight.evaluate(x);
@@ -120,12 +117,12 @@ public:
   double derivative(double x) const override {
     return mLeft.derivative(x) - mRight.derivative(x);
   }
+  std::string toString() const override { return format('-'); }
 };
 
 class MultiplyOperator : public BinaryOperator {
 public:
-  MultiplyOperator(const Expr &left, const Expr &right)
-      : BinaryOperator{'*', left, right} {}
+  using BinaryOperator::BinaryOperator;
 
   double evaluate(double x) const override {
     return mLeft.evaluate(x) * mRight.evaluate(x);
@@ -134,12 +131,12 @@ public:
     return mLeft.derivative(x) * mRight.evaluate(x) +
            mLeft.evaluate(x) * mRight.derivative(x);
   }
+  std::string toString() const override { return format('*'); }
 };
 
 class DivideOperator : public BinaryOperator {
 public:
-  DivideOperator(const Expr &left, const Expr &right)
-      : BinaryOperator{'/', left, right} {}
+  using BinaryOperator::BinaryOperator;
 
   double evaluate(double x) const override {
     return mLeft.evaluate(x) / mRight.evaluate(x);
@@ -150,6 +147,7 @@ public:
             mLeft.evaluate(x) * mRight.derivative(x)) /
            (denominator * denominator);
   }
+  std::string toString() const override { return format('/'); }
 };
 } // namespace expression_detail
 
